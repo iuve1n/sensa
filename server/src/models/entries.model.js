@@ -115,25 +115,3 @@ export function deleteEntry(id) {
   entries.splice(index, 1);
   return true;
 }
-
-
-export function updateEntry(id, updates) {
-  const entry = entries.find((item) => item.id === id);
-  if (!entry) {
-    return null;
-  }
-
-  const { id: _ignored, ...safeUpdates } = updates;
-  Object.assign(entry, safeUpdates);
-  return entry;
-}
-
-export function deleteEntry(id) {
-  const index = entries.findIndex((item) => item.id === id);
-  if (index === -1) {
-    return false;
-  }
-
-  entries.splice(index, 1);
-  return true;
-}
