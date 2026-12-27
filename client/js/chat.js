@@ -27,9 +27,7 @@ export class SensaChat {
     this.isTyping = false;
 
     this.mainChatWrap = document.getElementById('mainChatWrap');
-    this.mainChatTitle = document.getElementById('mainChatTitle');
     this.mainChatMessages = document.getElementById('mainChatMessages');
-    this.backToCloverBtn = document.getElementById('backToCloverBtn');
 
     this.dockForm = document.getElementById('dockAskForm');
     this.dockInput = document.getElementById('dockAskInput');
@@ -114,7 +112,6 @@ export class SensaChat {
     });
 
     this.newChatBtn.addEventListener('click', () => this.startNewChat());
-    this.backToCloverBtn.addEventListener('click', () => this.startNewChat());
 
     document.querySelectorAll('.chip-prompt').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -275,7 +272,6 @@ export class SensaChat {
       }
 
       this.mainChatWrap.hidden = false;
-      this.mainChatTitle.textContent = thread.title;
       this.mainChatMessages.innerHTML = '';
       for (const msg of thread.messages) {
         this.appendMessageRow(msg.role, msg.text);

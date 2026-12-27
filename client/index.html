@@ -8,9 +8,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/styles.css" />
-  <link rel="preload" href="./assets/sensa-mascot.glb?v=3" as="fetch" crossorigin="anonymous" fetchpriority="high" />
-  <link rel="modulepreload" href="./js/app.js" />
-  <link rel="modulepreload" href="./js/mascot3d.js" />
   <script>
     window.__sensaGlbPromise = fetch('./assets/sensa-mascot.glb?v=3', { priority: 'high' })
       .then(function (r) { return r.ok ? r.arrayBuffer() : null; })
@@ -179,10 +176,6 @@
 
     <!-- Inline Main-Page Chat Thread (slides up when user sends a message) -->
     <section class="main-chat-wrap" id="mainChatWrap" hidden>
-      <div class="main-chat-header">
-        <button class="back-link" id="backToCloverBtn" type="button">&larr; Back to Clover</button>
-        <span class="main-chat-title" id="mainChatTitle">Chat with Sensa</span>
-      </div>
       <div class="main-chat-messages" id="mainChatMessages"></div>
     </section>
 
