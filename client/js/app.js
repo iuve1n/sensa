@@ -936,6 +936,7 @@ function openEntryModal(entry = null, preset = null) {
 
       fitnessModalState.muscleKey = groupKey;
       fitnessModalState.filter = 'muscle';
+      fitnessModalState.loggedAt = preset?.loggedAt || null;
       fitnessModalState.selectedExerciseId = firstItem.id;
 
       dom.fitnessRepsInput.value = String(firstItem.val1 ?? '');
@@ -1071,6 +1072,9 @@ async function handleSaveEntry(e) {
     if (id) {
       await updateEntry(id, payload);
     } else {
+      if (fitnessModalState.loggedAt) {
+        payload.loggedAt = fitnessModalState.loggedAt;
+      }
       await createEntry(payload);
     }
     closeEntryModal();
@@ -1465,10 +1469,14 @@ function init() {
 
   pillarViews.learning = new LearningTrendView(dom.fitnessBodyWrap, {
     onLogItem(day) {
+      const loggedAt = day.date
+        ? new Date(day.date.getFullYear(), day.date.getMonth(), day.date.getDate(), 12, 0, 0).toISOString()
+        : null;
       openEntryModal(null, {
         mode: 'learning',
         groupKey: 'all',
         modalTitle: `Log Study Session · ${day.fullLabel}`,
+        loggedAt,
       });
     },
     onEditEntry: (entry) => openEntryModal(entry),
