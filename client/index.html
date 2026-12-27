@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Sensa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="preload" href="./assets/sensa-mascot.glb?v=3" as="fetch" crossorigin="anonymous" fetchpriority="high" />
+  <link rel="modulepreload" href="./js/app.js" />
+  <link rel="modulepreload" href="./js/mascot3d.js" />
+  <script>
+    window.__sensaGlbPromise = fetch('./assets/sensa-mascot.glb?v=3', { priority: 'high' })
+      .then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+      .catch(function () { return null; });
+  </script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Top-Left Sidebar Toggle (no top navbar) -->
+  <button
+    class="floating-sidebar-btn"
+    id="openSidebarBtn"
+    type="button"
+    title="Open menu & chat history"
+    aria-label="Open menu and chat history"
+  >
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="3" />
+      <line x1="9" y1="3" x2="9" y2="21" />
+    </svg>
+  </button>
+
+  <!-- Global API Alert Banner (displays server 400 / 404 / connection messages clearly) -->
+  <div class="alert-wrap" id="globalAlertWrap" hidden>
+    <div class="alert-banner" id="globalAlert" role="alert">
+      <div class="alert-content">
+        <span class="alert-badge" id="globalAlertCode">400</span>
+        <span class="alert-text" id="globalAlertMsg"></span>
+      </div>
+      <button class="alert-close" id="globalAlertClose" type="button" aria-label="Dismiss alert">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Left Sidebar (navigation, chat history, settings) -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+  <aside class="sidebar" id="sidebar" aria-label="Sensa Navigation and Chat History" hidden>
+    <div class="sidebar-top">
+      <button class="sidebar-brand" id="sidebarBrandBtn" type="button">
+        <span class="sidebar-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+            <circle cx="9.6" cy="9.6" r="6.2" fill="#1F5E3B" />
+            <circle cx="18.4" cy="9.6" r="6.2" fill="#1F5E3B" />
+            <circle cx="9.6" cy="18.4" r="6.2" fill="#1F5E3B" />
+            <circle cx="18.4" cy="18.4" r="6.2" fill="#1F5E3B" />
+            <circle cx="14" cy="14" r="5.8" fill="#1F5E3B" />
+            <ellipse cx="11.4" cy="14" rx="1.35" ry="2.35" fill="#FFFFFF" />
+            <ellipse cx="16.6" cy="14" rx="1.35" ry="2.35" fill="#FFFFFF" />
+          </svg>
+        </span>
+        <span class="sidebar-brand-name">Sensa</span>
+      </button>
+      <button class="sidebar-icon-btn" id="closeSidebarBtn" type="button" aria-label="Close sidebar" title="Close sidebar">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="3" />
+          <line x1="9" y1="3" x2="9" y2="21" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="sidebar-scroll">
+      <!-- New Chat -->
+      <div class="sidebar-group">
+        <button class="sidebar-nav-item sidebar-new-chat" id="newChatBtn" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+          </svg>
+          <span>New chat</span>
+        </button>
+      </div>
+
+      <!-- 4 Pillars + All Logs -->
+      <nav class="sidebar-group" aria-label="Pillars">
+        <button class="sidebar-nav-item" data-sidebar-route="health" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+          </svg>
+          <span>Health</span>
+        </button>
+        <button class="sidebar-nav-item" data-sidebar-route="fitness" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6.5 6.5v11" />
+            <path d="M17.5 6.5v11" />
+            <path d="M3 9.5v5" />
+            <path d="M21 9.5v5" />
+            <path d="M6.5 12h11" />
+          </svg>
+          <span>Fitness</span>
+        </button>
+        <button class="sidebar-nav-item" data-sidebar-route="learning" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a3 3 0 0 1 2 1 3 3 0 0 1 2-1h5.5A2.5 2.5 0 0 1 22 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14a2 2 0 0 0-2 1 2 2 0 0 0-2-1H3.5A1.5 1.5 0 0 1 2 18.5v-13z" />
+            <path d="M12 4v17" />
+          </svg>
+          <span>Learning</span>
+        </button>
+        <button class="sidebar-nav-item" data-sidebar-route="nutrition" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 8.2C13.8 6.4 19.5 6.8 19.5 12.2 19.5 17.4 16.5 21 14 21c-1 0-1.5-.7-2-.7s-1 .7-2 .7c-2.5 0-5.5-3.6-5.5-8.8 0-5.4 5.7-5.8 7.5-4z" />
+            <path d="M12 8.2c0-2 .6-3.8 2-5" />
+            <path d="M12.3 5.8c1.9-1.2 4-.8 4.9.4-1.9.9-3.8.7-4.9-.4z" />
+          </svg>
+          <span>Nutrition</span>
+        </button>
+        <button class="sidebar-nav-item" data-sidebar-route="all" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="6" x2="21" y2="6" />
+            <line x1="8" y1="12" x2="21" y2="12" />
+            <line x1="8" y1="18" x2="21" y2="18" />
+            <circle cx="4" cy="6" r="1" />
+            <circle cx="4" cy="12" r="1" />
+            <circle cx="4" cy="18" r="1" />
+          </svg>
+          <span>All Logs</span>
+        </button>
+      </nav>
+
+      <!-- All Chats History -->
+      <div class="sidebar-chats-section">
+        <div class="sidebar-section-label">All</div>
+        <div class="sidebar-chat-list" id="sidebarChatList"></div>
+      </div>
+    </div>
+
+    <!-- Sidebar Footer: Settings -->
+    <div class="sidebar-footer">
+      <button class="sidebar-nav-item" id="openSettingsBtn" type="button">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+        <span>Settings</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="main-container" id="mainContainer">
+    <!-- Shared 3D Clover Hub (centered on idle home, smoothly FLIP-docks to top for chat & pillars) -->
+    <div class="hub-hero" id="hubHero">
+      <div class="mascot-stage-wrap">
+        <div id="mascotCanvasWrap" class="mascot-stage" aria-label="Interactive 3D Sensa clover navigation"></div>
+        <script>
+          (function () {
+            try {
+              var p = localStorage.getItem('sensa_mascot_poster_v3');
+              if (p) {
+                var img = document.createElement('img');
+                img.id = 'mascotPoster';
+                img.className = 'mascot-poster';
+                img.alt = '';
+                img.decoding = 'sync';
+                img.src = p;
+                document.getElementById('mascotCanvasWrap').appendChild(img);
+              }
+            } catch (e) {}
+          })();
+        </script>
+
+        <div class="mascot-hover-pill" id="mascotHoverPill">
+          <span id="mascotHoverLabel">Hover or click a leaf</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inline Main-Page Chat Thread (slides up when user sends a message) -->
+    <section class="main-chat-wrap" id="mainChatWrap" hidden>
+      <div class="main-chat-header">
+        <button class="back-link" id="backToCloverBtn" type="button">&larr; Back to Clover</button>
+        <span class="main-chat-title" id="mainChatTitle">Chat with Sensa</span>
+      </div>
+      <div class="main-chat-messages" id="mainChatMessages"></div>
+    </section>
+
+    <!-- PILLAR / ALL LOGS VIEW (slides up smoothly from below while clover stays docked on top) -->
+    <section id="viewPillar" class="view-section view-pillar" hidden>
+      <div class="pull-return-indicator" id="pullReturnIndicator" aria-hidden="true">
+        <span class="pull-return-pill">
+          <svg class="pull-return-arrow" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <polyline points="19 12 12 19 5 12" />
+          </svg>
+          <span id="pullReturnText">Pull down to return to Sensa</span>
+        </span>
+      </div>
+
+      <div class="pillar-header-card">
+        <div class="pillar-header-left">
+          <button
+            class="pillar-back-btn"
+            id="backToHubBtn"
+            type="button"
+            title="Back to Sensa"
+            aria-label="Back to Sensa"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+          </button>
+          <div class="pillar-title-row">
+            <span class="pillar-icon-box" id="pillarIconBox"></span>
+            <div class="pillar-title-text">
+              <h1 id="pillarTitle">Health</h1>
+              <p class="pillar-desc" id="pillarDesc"></p>
+            </div>
+          </div>
+        </div>
+        <div class="pillar-header-actions">
+          <button class="btn btn-primary" id="pillarAddBtn" type="button">+ Add Entry</button>
+        </div>
+      </div>
+
+      <!-- Dynamic Pillar Summary / Highlight Strip -->
+      <div class="stats-row" id="pillarStatsRow"></div>
+
+      <!-- Fitness Interactive Muscle Load Map (replaces log search on Fitness pillar) -->
+      <div id="fitnessBodyWrap" class="fitness-body-wrap" hidden></div>
+
+      <!-- Filter, Search, Limit & Lookup by ID Toolbar -->
+      <div class="toolbar-card" id="pillarToolbarCard">
+        <div class="category-chips" id="categoryChips"></div>
+        <div class="toolbar-controls">
+          <div class="field-inline">
+            <label for="searchInput" class="sr-only">Search logs</label>
+            <input type="text" id="searchInput" class="input" placeholder="Search title or note..." />
+          </div>
+          <div class="field-inline field-sm">
+            <label for="limitSelect" class="sr-only">Limit</label>
+            <select id="limitSelect" class="input">
+              <option value="">All results</option>
+              <option value="5">Limit: 5</option>
+              <option value="10">Limit: 10</option>
+              <option value="25">Limit: 25</option>
+            </select>
+          </div>
+          <form class="lookup-form" id="lookupIdForm" novalidate>
+            <input type="text" id="lookupIdInput" class="input input-id" placeholder="Lookup ID #" aria-label="Lookup entry by ID" />
+            <button type="submit" class="btn btn-secondary btn-sm">Find ID</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Single ID Lookup Result Card (when used) -->
+      <div id="lookupResultWrap" class="lookup-result-wrap" hidden></div>
+
+      <!-- Entries List -->
+      <div class="entries-list" id="pillarEntriesList"></div>
+    </section>
+  </main>
+
+  <!-- Docked Bottom Chat Input Bar (Main-Page Chat) -->
+  <div class="dock-bar-wrap" id="dockBarWrap">
+    <form class="dock-bar" id="dockAskForm">
+      <span class="dock-avatar" aria-hidden="true">
+        <svg viewBox="0 0 28 28" width="20" height="20" fill="none">
+          <circle cx="9.6" cy="9.6" r="6.2" fill="#1F5E3B" />
+          <circle cx="18.4" cy="9.6" r="6.2" fill="#1F5E3B" />
+          <circle cx="9.6" cy="18.4" r="6.2" fill="#1F5E3B" />
+          <circle cx="18.4" cy="18.4" r="6.2" fill="#1F5E3B" />
+          <circle cx="14" cy="14" r="5.8" fill="#1F5E3B" />
+          <ellipse cx="11.4" cy="14" rx="1.35" ry="2.35" fill="#FFFFFF" />
+          <ellipse cx="16.6" cy="14" rx="1.35" ry="2.35" fill="#FFFFFF" />
+        </svg>
+      </span>
+      <input
+        type="text"
+        id="dockAskInput"
+        class="dock-input"
+        placeholder="Ask Sensa..."
+        autocomplete="off"
+      />
+      <button type="submit" class="send-circle-btn" id="dockSendBtn" aria-label="Send message">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="19" x2="12" y2="5" />
+          <polyline points="5 12 12 5 19 12" />
+        </svg>
+      </button>
+    </form>
+  </div>
+
+  <!-- Create / Edit Entry Modal (novalidate allows testing real server 400 validation) -->
+  <div class="modal-backdrop" id="entryModalBackdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="entryModalTitle">
+      <div class="modal-header">
+        <h2 id="entryModalTitle">Log New Entry</h2>
+        <button class="icon-btn" id="closeEntryModalBtn" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-error" id="entryModalError" hidden>
+        <span class="alert-badge" id="entryModalErrorCode">400</span>
+        <span id="entryModalErrorMsg"></span>
+      </div>
+
+      <form id="entryForm" class="entry-form" novalidate>
+        <input type="hidden" id="entryIdField" />
+
+        <!-- Clean Visual Card Picker (Health, Fitness, Nutrition, Learning) -->
+        <div id="fitnessEntryFields" class="fitness-entry-fields" hidden>
+          <div class="exercise-filter-bar" id="exerciseFilterBar" role="tablist" aria-label="Item filter">
+            <button type="button" class="exercise-filter-tab is-active" id="exerciseFilterMuscle" data-ex-filter="group">Selected</button>
+            <button type="button" class="exercise-filter-tab" id="exerciseFilterAll" data-ex-filter="all">All</button>
+          </div>
+
+          <div class="exercise-cards-grid" id="exerciseCardsGrid" role="listbox" aria-label="Choose an item"></div>
+
+          <div class="fitness-metrics-row" id="fitnessMetricsRow">
+            <div class="form-group" id="metricGroup1">
+              <label for="fitnessRepsInput" id="metricLabel1">Reps</label>
+              <input type="number" min="0" step="any" id="fitnessRepsInput" class="input" placeholder="e.g., 12" />
+            </div>
+            <div class="form-group" id="metricGroup2">
+              <label for="fitnessMinutesInput" id="metricLabel2">Minutes</label>
+              <input type="number" min="0" step="any" id="fitnessMinutesInput" class="input" placeholder="e.g., 15" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Standard Form Fields (Health, Nutrition, Learning, All Logs) -->
+        <div id="standardEntryFields" class="standard-entry-fields">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="entryPillar">Pillar *</label>
+              <select id="entryPillar" class="input">
+                <option value="health">Health</option>
+                <option value="fitness">Fitness</option>
+                <option value="nutrition">Nutrition</option>
+                <option value="learning">Learning</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="entryCategory">Category *</label>
+              <select id="entryCategory" class="input"></select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="entryTitle">Title *</label>
+            <input type="text" id="entryTitle" class="input" placeholder="e.g., Morning water, Upper body strength..." />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="entryValue">Value *</label>
+              <input type="number" step="any" id="entryValue" class="input" placeholder="e.g., 500" />
+            </div>
+            <div class="form-group">
+              <label for="entryUnit">Unit *</label>
+              <input type="text" id="entryUnit" class="input" placeholder="e.g., ml, min, kcal, pages" />
+            </div>
+            <div class="form-group">
+              <label for="entryRating">Rating (1–5)</label>
+              <input type="number" min="1" max="5" step="1" id="entryRating" class="input" placeholder="4" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="entryNote">Note (optional)</label>
+            <textarea id="entryNote" class="input textarea" rows="2" placeholder="How did it feel or any context?"></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="cancelEntryBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveEntryBtn">Save Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModalBackdrop" hidden>
+    <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle">Sensa Settings</h2>
+        <button class="icon-btn" id="closeSettingsModalBtn" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <form id="settingsForm" class="entry-form">
+        <div class="form-group">
+          <label for="apiBaseInput">Server API Base URL</label>
+          <input type="text" id="apiBaseInput" class="input" placeholder="http://localhost:3000" />
+          <p class="field-hint">Leave blank for same-origin when served directly from Express static files.</p>
+        </div>
+        <div class="status-box" id="serverStatusBox">
+          <span class="status-dot" id="serverStatusDot"></span>
+          <span id="serverStatusText">Checking connection...</span>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="cancelSettingsBtn">Close</button>
+          <button type="submit" class="btn btn-primary">Save &amp; Reconnect</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
