@@ -29,14 +29,7 @@ import {
   PILLAR_ICONS,
 } from './pillarViews.js';
 
-const ALL_LOGS_META = {
-  key: 'all',
-  label: 'All Logs',
-  description: 'Every entry across Health, Fitness, Nutrition, and Learning in one timeline.',
-  iconSvg: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>`,
-};
-
-const VALID_ROUTES = new Set(['home', 'all', ...PILLAR_ORDER]);
+const VALID_ROUTES = new Set(['home', ...PILLAR_ORDER]);
 
 const state = {
   route: 'home',
@@ -197,7 +190,6 @@ function syncSidebarActiveState() {
 
 function getDefaultHoverLabel() {
   if (PILLARS[state.route]) return `${PILLARS[state.route].label} · Click a leaf to switch`;
-  if (state.route === 'all') return 'All Logs · Click a leaf to switch';
   return 'Hover or click a leaf';
 }
 
@@ -383,9 +375,7 @@ function navigate(route, { updateHash = true, animate = true } = {}) {
       dom.pillarAddBtn.hidden = isVisualPillar;
       dom.pillarStatsRow.hidden = isVisualPillar;
       dom.fitnessBodyWrap.hidden = !isVisualPillar;
-      dom.pillarToolbarCard.hidden = isVisualPillar;
       dom.pillarEntriesList.hidden = isVisualPillar;
-      if (isVisualPillar) dom.lookupResultWrap.hidden = true;
       dom.mascotHoverPill.classList.remove('is-highlighted');
       dom.mascotHoverLabel.textContent = getDefaultHoverLabel();
     });
@@ -440,7 +430,8 @@ async function refreshPillarEntries() {
 }
 
 function renderPillarChrome() {
-  const meta = PILLARS[state.route] || ALL_LOGS_META;
+  const meta = PILLARS[state.route];
+  if (!meta) return;
   dom.pillarIconBox.innerHTML = meta.iconSvg;
   dom.pillarTitle.textContent = meta.label;
   dom.pillarDesc.textContent = meta.description;
@@ -1205,19 +1196,6 @@ function bindEvents() {
   dom.pillarAddBtn.addEventListener('click', () => openEntryModal());
   dom.globalAlertClose.addEventListener('click', hideGlobalAlert);
 
-  dom.searchInput.addEventListener('input', () => {
-    state.searchQuery = dom.searchInput.value;
-    clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => refreshPillarEntries(), 220);
-  });
-
-  dom.limitSelect.addEventListener('change', () => {
-    state.limit = dom.limitSelect.value;
-    refreshPillarEntries();
-  });
-
-  dom.lookupIdForm.addEventListener('submit', handleLookupById);
-
   // Entry modal
   dom.exerciseFilterMuscle.addEventListener('click', () => {
     if (fitnessModalState.filter === 'muscle') return;
@@ -1438,6 +1416,17 @@ function init() {
     },
   });
 
+  const handleVisualFilter = async (filters) => {
+    try {
+      await listEntries(filters);
+      hideGlobalAlert();
+    } catch (err) {
+      if (err instanceof ApiError) {
+        showGlobalAlert(err.status, err.message);
+      }
+    }
+  };
+
   pillarViews.fitness = new FitnessMuscleView(dom.fitnessBodyWrap, {
     onLogMuscle(muscle) {
       openEntryModal(null, {
@@ -1448,6 +1437,7 @@ function init() {
     },
     onEditEntry: (entry) => openEntryModal(entry),
     onDeleteEntry: (entry) => handleDeleteEntry(entry),
+    onSelectFilter: handleVisualFilter,
   });
 
   pillarViews.health = new HealthBodyView(dom.fitnessBodyWrap, {
@@ -1460,6 +1450,7 @@ function init() {
     },
     onEditEntry: (entry) => openEntryModal(entry),
     onDeleteEntry: (entry) => handleDeleteEntry(entry),
+    onSelectFilter: handleVisualFilter,
   });
 
   pillarViews.nutrition = new NutritionPlateView(dom.fitnessBodyWrap, {
@@ -1472,6 +1463,7 @@ function init() {
     },
     onEditEntry: (entry) => openEntryModal(entry),
     onDeleteEntry: (entry) => handleDeleteEntry(entry),
+    onSelectFilter: handleVisualFilter,
   });
 
   pillarViews.learning = new LearningTrendView(dom.fitnessBodyWrap, {
@@ -1484,6 +1476,7 @@ function init() {
     },
     onEditEntry: (entry) => openEntryModal(entry),
     onDeleteEntry: (entry) => handleDeleteEntry(entry),
+    onSelectFilter: handleVisualFilter,
   });
 
   chat = new SensaChat({

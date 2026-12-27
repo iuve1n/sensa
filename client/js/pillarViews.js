@@ -195,11 +195,12 @@ function computeHealthStates(entries) {
 }
 
 export class HealthBodyView {
-  constructor(container, { onLogItem, onEditEntry, onDeleteEntry }) {
+  constructor(container, { onLogItem, onEditEntry, onDeleteEntry, onSelectFilter }) {
     this.container = container;
     this.onLogItem = onLogItem || (() => {});
     this.onEditEntry = onEditEntry || (() => {});
     this.onDeleteEntry = onDeleteEntry || (() => {});
+    this.onSelectFilter = onSelectFilter || (() => {});
     this.selectedKey = 'hydration';
     this.entries = [];
   }
@@ -320,6 +321,7 @@ export class HealthBodyView {
     const selectOrgan = (k) => {
       if (!HEALTH_ORGANS[k]) return;
       this.selectedKey = k;
+      this.onSelectFilter({ pillar: 'health', category: k });
       this.render(this.entries);
       const card = this.container.querySelector('.muscle-detail-card');
       if (card) {
@@ -487,11 +489,12 @@ function computeNutritionStates(entries) {
 }
 
 export class NutritionPlateView {
-  constructor(container, { onLogItem, onEditEntry, onDeleteEntry }) {
+  constructor(container, { onLogItem, onEditEntry, onDeleteEntry, onSelectFilter }) {
     this.container = container;
     this.onLogItem = onLogItem || (() => {});
     this.onEditEntry = onEditEntry || (() => {});
     this.onDeleteEntry = onDeleteEntry || (() => {});
+    this.onSelectFilter = onSelectFilter || (() => {});
     this.selectedKey = 'protein';
     this.entries = [];
   }
@@ -626,6 +629,7 @@ export class NutritionPlateView {
     const selectMacro = (k) => {
       if (!NUTRITION_MACROS[k]) return;
       this.selectedKey = k;
+      this.onSelectFilter({ pillar: 'nutrition', search: k });
       this.render(this.entries);
       const card = this.container.querySelector('.muscle-detail-card');
       if (card) {
@@ -725,11 +729,12 @@ function buildLast7Days(entries) {
 }
 
 export class LearningTrendView {
-  constructor(container, { onLogItem, onEditEntry, onDeleteEntry }) {
+  constructor(container, { onLogItem, onEditEntry, onDeleteEntry, onSelectFilter }) {
     this.container = container;
     this.onLogItem = onLogItem || (() => {});
     this.onEditEntry = onEditEntry || (() => {});
     this.onDeleteEntry = onDeleteEntry || (() => {});
+    this.onSelectFilter = onSelectFilter || (() => {});
     this.selectedIndex = 6; // Today
     this.entries = [];
   }
@@ -893,6 +898,10 @@ export class LearningTrendView {
       const n = Number(idx);
       if (Number.isNaN(n) || n < 0 || n >= days.length) return;
       this.selectedIndex = n;
+      const selectedDay = days[n];
+      if (selectedDay) {
+        this.onSelectFilter({ pillar: 'learning', search: selectedDay.fullLabel || selectedDay.label || '' });
+      }
       this.render(this.entries);
       const card = this.container.querySelector('.muscle-detail-card');
       if (card) {

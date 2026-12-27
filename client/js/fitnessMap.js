@@ -510,11 +510,12 @@ function buildBodySvg(side, states, selectedKey) {
 }
 
 export class FitnessMuscleView {
-  constructor(container, { onLogMuscle, onEditEntry, onDeleteEntry }) {
+  constructor(container, { onLogMuscle, onEditEntry, onDeleteEntry, onSelectFilter }) {
     this.container = container;
     this.onLogMuscle = onLogMuscle || (() => {});
     this.onEditEntry = onEditEntry || (() => {});
     this.onDeleteEntry = onDeleteEntry || (() => {});
+    this.onSelectFilter = onSelectFilter || (() => {});
 
     this.side = 'front';
     this.selectedMuscle = 'chest';
@@ -637,6 +638,7 @@ export class FitnessMuscleView {
   selectMuscle(key) {
     if (!key || !MUSCLES[key]) return;
     this.selectedMuscle = key;
+    this.onSelectFilter({ pillar: 'fitness', search: key });
     this.render(this.entries);
     const detailCard = this.container.querySelector('.muscle-detail-card');
     if (detailCard) {

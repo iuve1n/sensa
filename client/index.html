@@ -94,7 +94,7 @@
         </button>
       </div>
 
-      <!-- 4 Pillars + All Logs -->
+      <!-- 4 Pillars -->
       <nav class="sidebar-group" aria-label="Pillars">
         <button class="sidebar-nav-item" data-sidebar-route="health" type="button">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
@@ -126,17 +126,6 @@
             <path d="M12.3 5.8c1.9-1.2 4-.8 4.9.4-1.9.9-3.8.7-4.9-.4z" />
           </svg>
           <span>Nutrition</span>
-        </button>
-        <button class="sidebar-nav-item" data-sidebar-route="all" type="button">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="8" y1="6" x2="21" y2="6" />
-            <line x1="8" y1="12" x2="21" y2="12" />
-            <line x1="8" y1="18" x2="21" y2="18" />
-            <circle cx="4" cy="6" r="1" />
-            <circle cx="4" cy="12" r="1" />
-            <circle cx="4" cy="18" r="1" />
-          </svg>
-          <span>All Logs</span>
         </button>
       </nav>
 
@@ -197,7 +186,7 @@
       <div class="main-chat-messages" id="mainChatMessages"></div>
     </section>
 
-    <!-- PILLAR / ALL LOGS VIEW (slides up smoothly from below while clover stays docked on top) -->
+    <!-- PILLAR VIEW (slides up smoothly from below while clover stays docked on top) -->
     <section id="viewPillar" class="view-section view-pillar" hidden>
       <div class="pull-return-indicator" id="pullReturnIndicator" aria-hidden="true">
         <span class="pull-return-pill">
@@ -239,35 +228,8 @@
       <!-- Dynamic Pillar Summary / Highlight Strip -->
       <div class="stats-row" id="pillarStatsRow"></div>
 
-      <!-- Fitness Interactive Muscle Load Map (replaces log search on Fitness pillar) -->
+      <!-- Fitness Interactive Muscle Load Map / Visual Pillar Views -->
       <div id="fitnessBodyWrap" class="fitness-body-wrap" hidden></div>
-
-      <!-- Filter, Search, Limit & Lookup by ID Toolbar -->
-      <div class="toolbar-card" id="pillarToolbarCard">
-        <div class="category-chips" id="categoryChips"></div>
-        <div class="toolbar-controls">
-          <div class="field-inline">
-            <label for="searchInput" class="sr-only">Search logs</label>
-            <input type="text" id="searchInput" class="input" placeholder="Search title or note..." />
-          </div>
-          <div class="field-inline field-sm">
-            <label for="limitSelect" class="sr-only">Limit</label>
-            <select id="limitSelect" class="input">
-              <option value="">All results</option>
-              <option value="5">Limit: 5</option>
-              <option value="10">Limit: 10</option>
-              <option value="25">Limit: 25</option>
-            </select>
-          </div>
-          <form class="lookup-form" id="lookupIdForm" novalidate>
-            <input type="text" id="lookupIdInput" class="input input-id" placeholder="Lookup ID #" aria-label="Lookup entry by ID" />
-            <button type="submit" class="btn btn-secondary btn-sm">Find ID</button>
-          </form>
-        </div>
-      </div>
-
-      <!-- Single ID Lookup Result Card (when used) -->
-      <div id="lookupResultWrap" class="lookup-result-wrap" hidden></div>
 
       <!-- Entries List -->
       <div class="entries-list" id="pillarEntriesList"></div>
@@ -346,7 +308,7 @@
           </div>
         </div>
 
-        <!-- Standard Form Fields (Health, Nutrition, Learning, All Logs) -->
+        <!-- Standard Form Fields (Health, Nutrition, Learning) -->
         <div id="standardEntryFields" class="standard-entry-fields">
           <div class="form-row">
             <div class="form-group">
