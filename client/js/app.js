@@ -326,11 +326,6 @@ function navigate(route, { updateHash = true, animate = true } = {}) {
   state.searchQuery = '';
   state.limit = '';
   state.lookupEntry = null;
-
-  dom.searchInput.value = '';
-  dom.limitSelect.value = '';
-  dom.lookupIdInput.value = '';
-  renderLookupResult();
   syncSidebarActiveState();
 
   if (updateHash && window.location.hash !== `#${next}`) {
@@ -436,6 +431,7 @@ function renderPillarChrome() {
   dom.pillarTitle.textContent = meta.label;
   dom.pillarDesc.textContent = meta.description;
 
+  if (!dom.categoryChips) return;
   dom.categoryChips.innerHTML = '';
   const allChip = document.createElement('button');
   allChip.type = 'button';
@@ -657,6 +653,7 @@ function renderEntriesList(container, entries, { emptyTitle, emptySubtitle } = {
 }
 
 function renderLookupResult() {
+  if (!dom.lookupResultWrap) return;
   if (!state.lookupEntry) {
     dom.lookupResultWrap.hidden = true;
     dom.lookupResultWrap.innerHTML = '';
